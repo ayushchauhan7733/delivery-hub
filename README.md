@@ -1,107 +1,153 @@
+<div align="center">
+
 # Delivery Hub
 
-A project from first idea to final lesson, in one browser app.
+**Project management, simplified.** A free project management operating system that runs in your browser.
 
-### **[Try it live](https://ayushchauhan7733.github.io/delivery-hub/)**
+[![Live app](https://img.shields.io/badge/Try_it_live-ayushchauhan7733.github.io%2Fdelivery--hub-4f46e5?style=for-the-badge)](https://ayushchauhan7733.github.io/delivery-hub/)
 
-It opens with an invented sample project. There is nothing to install and no account.
+[![deploy](https://github.com/ayushchauhan7733/delivery-hub/actions/workflows/deploy.yml/badge.svg)](https://github.com/ayushchauhan7733/delivery-hub/actions/workflows/deploy.yml)
+![Version](https://img.shields.io/badge/version-3.0.0-4f46e5)
+![Tools](https://img.shields.io/badge/working_tools-26-10b981)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
+![No backend](https://img.shields.io/badge/backend-none-555)
+[![License: MIT](https://img.shields.io/badge/license-MIT-555)](LICENSE)
 
-[![The overview page, with traffic lights and a list of what needs attention](docs/overview.png)](https://ayushchauhan7733.github.io/delivery-hub/)
+</div>
 
-## Try this in two minutes
+Most project management toolkits are a pile of separate calculators. Delivery Hub is one connected system. Write the charter once, and the work breakdown, schedule, workload, budget, risks, sprints and status report all build on it. Change one thing, and everything that depends on it updates.
 
-1. Open [Changes](https://ayushchauhan7733.github.io/delivery-hub/#Changes). See what one request does to the finish date and cost, then approve it.
-2. Open [Board](https://ayushchauhan7733.github.io/delivery-hub/#Board) and move a card to Done. The burndown on [Sprints](https://ayushchauhan7733.github.io/delivery-hub/#Sprints) drops.
-3. Open [Report](https://ayushchauhan7733.github.io/delivery-hub/#Report). It is already up to date, and prints to PDF.
+It opens with an invented sample programme, **Enterprise Digital Transformation**, so every tool has something to show straight away. There is nothing to install and no account.
 
-To go back to the start, press **Sample**.
+## Try this in three minutes
+
+1. Open the **[Command Center](https://ayushchauhan7733.github.io/delivery-hub/command-center/)**. Four health lights, what needs attention, budget, risks, workload and the sprint, on one screen.
+2. Open **[Change Control](https://ayushchauhan7733.github.io/delivery-hub/tools/changes/)**. See what one request does to the finish date and cost, then approve it. The schedule, budget and dashboard move with it. Press undo to put it back.
+3. Play the **[Project Simulator](https://ayushchauhan7733.github.io/delivery-hub/tools/simulator/)**. Run a project week by week: late suppliers, sick leave, a sponsor who wants more. Your choices go through the same calculations as the real tools.
+
+## One workflow, no retyping
+
+```mermaid
+flowchart LR
+  A[Charter & business case] --> B[Work breakdown]
+  B --> C[Schedule & Gantt]
+  C --> D[Capacity & workload]
+  C --> E[Budget & earned value]
+  C --> F[Risks & RAID]
+  G[Backlog & sprints] --> C
+  D & E & F & G --> H[Command Center]
+  H --> I[Status report]
+  H --> J[PM Copilot]
+```
+
+The charter reads its dates, cost and top risks from the plan. The RACI reads task owners from the schedule. Finishing a story on the board suggests new progress for its plan task. Approving a change moves the schedule, the budget and the agreed baseline together. The status report is never out of date, because it has no data of its own.
 
 ## What's inside
 
-| Stage | Page | Question it answers |
-|---|---|---|
-| | Overview | What needs my attention today? |
-| **Start** | Ideas | Which ideas are worth doing, and how many fit? |
-| | Charter | Why are we doing this, and is it worth the money? |
-| | Stakeholders | Who can help or stop us? |
-| **Plan** | Roadmap | What comes now, next and later? |
-| | Breakdown | What is all the work, by phase? |
-| | Schedule | When will it finish, and how sure are we? |
-| | People | Who is overloaded, and who can help? |
-| | RACI | Who does each task, and who answers for it? |
-| | Budget | What will it cost by the end? |
-| **Build** | Backlog | What is left, and when will it be done? |
-| | Sprints | Are we on track, and how fast do we really go? |
-| | Board | What is everyone working on? |
-| **Control** | Risks | What could go wrong? |
-| | Issues | What has gone wrong, what are we assuming, and what are we waiting for? |
-| | Changes | What happens if we say yes? |
-| **Finish** | Report | What do I send the sponsor? |
-| | Close | Is it really finished, and what did we learn? |
+| Area | Tools |
+|---|---|
+| **Project Initiation** | Charter & business case (NPV, ROI, payback) · Stakeholder map · RACI matrix |
+| **Project Planning** | Work breakdown structure · Schedule & Gantt with critical path and Monte Carlo forecast · Milestone tracker · Budget & earned value with S-curve |
+| **Resource Management** | Capacity & workload heatmap, conflict detector and who can help |
+| **Risk Management** | Risk register with 5×5 heatmap · RAID log (issues, assumptions, dependencies) |
+| **Agile & Scrum** | Product backlog with definition of ready and user story builder · Sprints with burndown, burnup, velocity and cumulative flow · Drag-and-drop Scrum board · Planning poker |
+| **Project Execution** | Change control with impact before approval · Decision log · Status report (print to PDF, copy as text) |
+| **Project Governance** | Stage gate review checked from the project's own data · Closure checklist & lessons learned |
+| **Product Management** | RICE prioritisation with value/effort chart · Now, next, later roadmap |
+| **PMO & Portfolio** | Portfolio dashboard across every project in the browser |
+| **Career Development** | Project simulator · STAR interview answer builder · PM knowledge quiz · Glossary |
 
-![The sprints page, with a burndown chart and velocity](docs/sprints.png)
+Also: a **Command Center** dashboard, the **PM Copilot**, 12 downloadable **templates** (blank or filled in from your project), a **Learning Hub** with a plain-English guide for every tool, global search with <kbd>Ctrl</kbd> <kbd>K</kbd>, dark mode, favourites, several projects side by side, and undo for every change.
+
+## PM Copilot
+
+The Copilot's built-in analyst works on your device with no AI service. It reads the project and writes:
+
+- **Corrective actions**, most serious first: which critical task to crash or fast-track, where spending runs ahead of work done, who can take on an overloaded person's work, which dependency to escalate.
+- **Risk explanations** in plain sentences.
+- **A status update** ready to paste into an email.
+- **User story checks**, a suggested rewrite, a split when a story asks for two things, and draft acceptance criteria.
+
+An AI model is optional. Add your own key for the Anthropic Messages API or any OpenAI-compatible chat API, and ask free questions about the project. A summary of the project goes straight from your browser to the service you choose. The key is kept only until you close the tab.
 
 ## How the numbers work
 
 | Number | In plain words |
 |---|---|
-| Idea score (RICE) | People reached × impact × confidence ÷ effort |
 | Finish date | Critical path: the longest chain of tasks that depend on each other. Unfinished work is moved forward from the status date, so a late task can't look on time |
-| Chance of the deadline | The plan is run 2,000 times with durations between best and worst. This is the share of runs that finish in time |
+| Chance of the deadline | The plan is run 2,000 times with task lengths drawn between best and worst (triangular distribution). This is the share of runs that finish in time |
 | Cost index (CPI) | Value of finished work ÷ money spent. Below 1 means over cost |
 | Schedule index (SPI) | Value of finished work ÷ value of work due by now. Below 1 means behind |
 | Forecast cost (EAC) | Agreed budget ÷ CPI |
-| Value today (NPV) | Yearly gains, with later years counting for less, minus the cost |
+| Value today (NPV) | Yearly gains, with later years counting for less by the discount rate, minus the cost |
 | Velocity | Points finished in each sprint. The backlog forecast uses the last three |
-| Risk score | Probability × impact, each from 1 to 5 |
+| Risk score | Probability × impact, each from 1 to 5. 15 or more is red, 8 or more is amber |
+| RICE | Reach × impact × confidence ÷ effort |
 
 ## Your data
 
-Everything stays in your own browser.
+Everything stays in your own browser, in localStorage. Use the project menu to export a project to a file, open one, copy it, or start a new one. **Download CSV** and **Import CSV** on the schedule, people, risks, issues and backlog work with Excel; rows with a known Id are updated and other rows are added. Projects saved by version 2 open automatically, and old links such as `#Changes` still work.
 
-- **Save file** and **Open file** keep or share the whole project.
-- **Download CSV** and **Import CSV** work with Excel, for tasks, people, stories, risks and issues. Rows with a known Id are updated and other rows are added. Nothing is deleted. Dates are read day first, so 09/10/2026 is 9 October.
+## Architecture
+
+```
+src/
+  lib/          Pure TypeScript: every calculation, with unit tests and no UI code
+    logic.ts      schedule (CPM), Monte Carlo, workload, earned value, business case, change impact, file checking
+    agile.ts      burndown, velocity, forecast, cumulative flow
+    simulator.ts  the practice project engine (seeded, repeatable)
+    copilot.ts    the built-in analyst
+  store/        One store for every project, with undo, saved to localStorage
+  tools/        One component per tool, loaded only when opened, plus the tool registry
+  pages/        Home, Command Center, Copilot, templates, learning hub, about
+  content/      Guides, glossary, quiz and templates as data
+  samples/      The sample projects
+tests/          Calculation tests, and a render test of every page and tool
+scripts/        Build helpers: activity graph, per-page HTML for GitHub Pages, sitemap
+```
+
+Design choices:
+
+- **One data model.** Every tool reads and writes one `Project` object, so nothing is typed twice. Tools are views on shared data, not separate apps.
+- **Calculations apart from screens.** `src/lib` has no React in it, so it is easy to test and reuse.
+- **Static hosting.** No backend, no paid API. GitHub Actions runs the tests, builds the site and publishes it to GitHub Pages on every push to `main`. Each page gets its own HTML file with its own title and description, so refreshes and deep links work and search engines can read it.
+- **Safe by default.** Opened files are checked and cleaned. Text is never run as code. CSV cells that start with `=`, `+`, `-` or `@` are escaped so spreadsheets don't run them as formulas.
+
+## Run it yourself
+
+```bash
+git clone https://github.com/ayushchauhan7733/delivery-hub
+cd delivery-hub
+npm install
+npm run dev      # http://localhost:5173/delivery-hub/
+npm test         # calculation tests and a render test of every page
+npm run build    # production build in dist/
+```
 
 ## Limits
 
-- It is for one project and one person editing at a time. For a team working together, use one of the tools under Credits.
+- One person editing at a time. For a team working together, use a shared tool such as Jira, [Plane](https://github.com/makeplane/plane) or [OpenProject](https://github.com/opf/openproject).
 - Weekends are skipped, but public holidays aren't.
-- The simulation treats delays as unrelated, so real projects can vary more.
-- Story points and task progress are separate. The Board page points out when they disagree, and you decide.
-- An approved change can't be undone, so save a file first if you are unsure.
+- The Monte Carlo forecast treats delays as unrelated, so real projects can vary more.
 
-## The code
+## Roadmap
 
-Plain HTML, CSS and JavaScript, with no packages and no build step.
+- [ ] Public holidays in the working-day calendar
+- [ ] Resource levelling that suggests new dates automatically
+- [ ] A read-only share link for a project
+- [ ] Import from Microsoft Project and Jira
 
-| File | What it does |
-|---|---|
-| `logic.js` | Every project calculation, and checking opened files |
-| `agile.js` | Burndown, velocity and the backlog forecast |
-| `csv.js` | Spreadsheet import and export |
-| `status.js` | Traffic lights and the "needs attention" list |
-| `ui.js` | Saving, and small helpers for drawing tables and buttons |
-| `pages/` | One short file for each page |
-| `tests/` | Tests for every calculation |
+See the [changelog](CHANGELOG.md) for what has shipped.
 
-```
-git clone https://github.com/ayushchauhan7733/delivery-hub
-cd delivery-hub
-python -m http.server
-```
+## Contributing
 
-Then open http://localhost:8000. Run the tests with `npm test`.
+Ideas and fixes are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Credits
 
-Before building this, I looked at how established open-source tools handle the same jobs:
-
-- [Plane](https://github.com/makeplane/plane) (AGPL-3.0) for product work items and cycles
-- [OpenProject](https://github.com/opf/openproject) (GPL-3.0) for timelines, budgets and resource planning
-- [Taiga](https://taiga.io) (MPL-2.0) for simple agile boards
-
-The ideas are widely used, and the code here is original: none was copied from these projects. The RICE method comes from [Intercom](https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/).
+Before building this, I looked at how established open-source tools handle the same jobs: [Plane](https://github.com/makeplane/plane) (AGPL-3.0), [OpenProject](https://github.com/opf/openproject) (GPL-3.0) and [Taiga](https://taiga.io) (MPL-2.0). The ideas are widely used, and the code here is original: none was copied from these projects. The RICE method comes from [Intercom](https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/).
 
 ## About this project
 
-A personal project by [Ayush Chauhan](https://github.com/ayushchauhan7733), an engineering team lead, built with the help of AI tools. It contains nothing from any employer, and the sample data is invented. Free to reuse under the [MIT License](LICENSE).
+A personal project by [Ayush Chauhan](https://github.com/ayushchauhan7733), who leads engineering projects and an 18-member team in offshore wind, built with the help of AI tools. It contains nothing from any employer, and all sample data is invented. Free to reuse under the [MIT License](LICENSE).
