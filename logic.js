@@ -128,6 +128,8 @@ export function workload(people, tasks, plan) {
     for (let day = plan[t.id].start; day < plan[t.id].finish; day++) load[t.owner][Math.floor(day / 5)] += t.share / 100;
   }
   const limit = (p) => 5 * p.available / 100;
+  const busyWith = (p, week) => tasks.filter((t) => t.owner === p.id && t.share > 0
+    && plan[t.id].start < (week + 1) * 5 && plan[t.id].finish > week * 5).map((t) => t.name);
   const overloads = [];
   for (const p of people) load[p.id].forEach((days, week) => {
     const over = days - limit(p);
@@ -135,7 +137,7 @@ export function workload(people, tasks, plan) {
     const helpers = people.filter((q) => q.id !== p.id && q.role === p.role)
       .map((q) => ({ name: q.name, room: limit(q) - load[q.id][week] })).filter((q) => q.room > 0.01)
       .sort((a, b) => b.room - a.room);
-    overloads.push({ person: p, week, over, helpers });
+    overloads.push({ person: p, week, over, helpers, tasks: busyWith(p, week) });
   });
   return { weeks, load, limit, overloads };
 }
@@ -176,10 +178,111 @@ export function earnedValue(project) {
     forecast: cpi ? budget / cpi : null, slip: length - (project.baseline?.length ?? agreed.length), length };
 }
 
+// ---------- Start: is it worth doing, and who is involved ----------
+
+/**
+ * Value of the project over the years it is used. The cost is counted up front,
+ * and each later year is worth a little less, by the discount rate.
+ */
+export function businessCase({ benefit, running, years, discount }, cost) {
+  const yearly = benefit - running;
+  let value = -cost;
+  for (let year = 1; year <= years; year++) value += yearly / (1 + discount / 100) ** year;
+  return { yearly, value, roi: cost > 0 ? (yearly * years - cost) / cost : null, payback: yearly > 0 ? cost / yearly : null };
+}
+
+/** How to work with a stakeholder, from how much power and interest they have. */
+export const approach = ({ power, interest }) => power === "High"
+  ? (interest === "High" ? "Manage closely" : "Keep satisfied")
+  : (interest === "High" ? "Keep informed" : "Check now and then");
+
+/** Who does what on a task: R does it, A answers for it, C is asked, I is told. The task owner always does it. */
+export function raciOf(project, task, personId) {
+  const set = project.raci[task.id]?.[personId] ?? "";
+  return task.owner === personId && !set.includes("R") ? "R" + (set === "A" ? "+A" : "") : set;
+}
+
+/** Every task needs someone doing it and exactly one person answering for it. */
+export function raciGaps(project) {
+  return project.tasks.flatMap((task) => {
+    const letters = project.people.map((p) => raciOf(project, task, p.id));
+    const answer = letters.filter((x) => x.includes("A")).length, out = [];
+    if (!letters.some((x) => x.includes("R"))) out.push(`"${task.name}" has nobody doing it`);
+    if (answer !== 1) out.push(answer ? `"${task.name}" has ${answer} people answering for it. Pick one` : `"${task.name}" has nobody answering for it`);
+    return out;
+  });
+}
+
+/** Tasks grouped by phase, with each phase's effort, cost and progress added up. */
+export function breakdown(project) {
+  const groups = new Map();
+  for (const t of project.tasks) {
+    const phase = t.phase.trim() || "No phase yet";
+    groups.set(phase, [...(groups.get(phase) ?? []), t]);
+  }
+  return [...groups].map(([phase, tasks]) => {
+    const effort = (t) => t.days * t.share / 100, sum = (f) => tasks.reduce((s, t) => s + f(t), 0), days = sum(effort);
+    return { phase, tasks, days, cost: sum((t) => taskCost(t, project.people)), progress: days ? sum((t) => effort(t) * t.progress) / days : 0 };
+  });
+}
+
+// ---------- Control: change requests ----------
+
+/** A copy of the project with a change applied to both the plan and the agreed plan. */
+export function withChange(project, change) {
+  const next = structuredClone(project), task = next.tasks.find((t) => t.id === change.task);
+  if (!task) return null;
+  const cost = taskCost(task, next.people), days = task.days + change.days;
+  // The work already done stays done, so it becomes a smaller share of a longer task
+  if (days > 0) task.progress = Math.round(10 * task.progress * task.days / days) / 10;
+  for (const key of ["best", "days", "worst"]) task[key] += change.days;
+  task.other += change.cost;
+  const b = next.baseline;
+  if (b?.tasks[task.id]) {
+    // Move the agreed plan only by what this change adds, so that earlier delays still show
+    const agreed = (extra) => schedule(next.tasks.map((t) => ({ ...t, progress: 0,
+      days: (b.tasks[t.id] ? b.tasks[t.id].finish - b.tasks[t.id].start : t.days) + (t === task ? extra : 0) })));
+    const before = agreed(0), after = agreed(change.days);
+    b.length += after.length - before.length;
+    for (const [id, x] of Object.entries(b.tasks)) {
+      if (!before.plan[id]) continue;
+      x.start += after.plan[id].start - before.plan[id].start;
+      x.finish += after.plan[id].finish - before.plan[id].finish;
+    }
+    b.tasks[task.id].cost += taskCost(task, next.people) - cost;
+  }
+  return next;
+}
+
+/** What a change would do to the finish date (working days) and the cost. */
+export function changeImpact(project, change) {
+  const next = withChange(project, change);
+  if (!next) return null;
+  const today = elapsed(project), cost = (p) => p.tasks.reduce((s, t) => s + taskCost(t, p.people), 0);
+  return { days: schedule(next.tasks, today).length - schedule(project.tasks, today).length, cost: cost(next) - cost(project) };
+}
+
+// ---------- Close: is it really finished ----------
+
+/** Checks the app can make itself, from the other pages. */
+export function closureChecks(project) {
+  const open = (list, done) => list.filter((x) => !done.includes(x.status)).length;
+  return [
+    ["Every task is finished", project.tasks.filter((t) => t.progress < 100).length, "Schedule"],
+    ["No open risks", open(project.risks, ["Closed"]), "Risks"],
+    ["No open issues", open(project.issues, ["Closed"]), "Issues"],
+    ["Nothing still awaited from others", open(project.dependencies, ["Received"]), "Issues"],
+    ["Every change request is decided", open(project.changes, ["Approved", "Rejected"]), "Changes"],
+  ].map(([name, left, page]) => ({ name, left, page }));
+}
+export const CLOSING = { accepted: "The customer has accepted the result", handover: "Support knows how to run it", costs: "Final costs are agreed",
+  files: "Documents are stored where people can find them", team: "The team has been thanked and released", lessons: "Lessons have been shared with other teams" };
+
 // ---------- Overall health ----------
 
 export const riskScore = (r) => r.probability * r.impact;
 export const riskLevel = (score) => score >= 15 ? "Red" : score >= 8 ? "Amber" : "Green";
+export const severityLevel = (s) => ({ High: "Red", Medium: "Amber", Low: "Green" })[s];
 const indexLevel = (x) => x === null || x >= 0.95 ? "Green" : x >= 0.85 ? "Amber" : "Red";
 export const worst = (...levels) => ["Red", "Amber", "Green"].find((l) => levels.includes(l));
 
@@ -188,13 +291,13 @@ export function health(project) {
   const ev = earnedValue(project);
   const { plan } = schedule(project.tasks, elapsed(project));
   const overloads = workload(project.people, project.tasks, plan).overloads;
-  const open = project.risks.filter((r) => r.status === "Open");
+  const open = project.risks.filter((r) => r.status === "Open"), issues = project.issues.filter((x) => x.status === "Open");
   return {
     ev,
     Schedule: worst(indexLevel(ev.spi), ev.slip <= 0 ? "Green" : ev.slip <= 10 ? "Amber" : "Red"),
     Budget: worst(indexLevel(ev.cpi), ev.forecast && ev.forecast > project.limit ? "Red" : "Green"),
     People: overloads.some((o) => o.helpers.reduce((s, h) => s + h.room, 0) < o.over - 0.01) ? "Red" : overloads.length ? "Amber" : "Green",
-    Risks: worst("Green", ...open.map((r) => riskLevel(riskScore(r)))),
+    Risks: worst("Green", ...open.map((r) => riskLevel(riskScore(r))), ...issues.map((x) => severityLevel(x.severity))),
   };
 }
 
@@ -207,8 +310,11 @@ const choice = (v, options) => options.includes(v) ? v : options[0];
 const list = (v) => Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : [];
 
 export const STAGES = ["Idea", "Now", "Next", "Later", "Rejected"];
+export const LEVELS = ["Low", "Medium", "High"];
+export const POINTS = [1, 2, 3, 5, 8, 13];
+export const LETTERS = ["", "R", "A", "C", "I", "R+A"];
 export const IMPACTS = [0.25, 0.5, 1, 2, 3];
-export const newTask = (id) => ({ id, name: "New task", owner: "", share: 100, best: 4, days: 5, worst: 8, after: [], progress: 0, other: 0, spent: 0 });
+export const newTask = (id) => ({ id, name: "New task", phase: "", owner: "", share: 100, best: 4, days: 5, worst: 8, after: [], progress: 0, other: 0, spent: 0 });
 
 /** Turn any opened file into a complete project, filling gaps and limiting odd values. */
 export function clean(raw) {
@@ -217,15 +323,20 @@ export function clean(raw) {
   const start = day(raw.start, today);
   const id = (v, i, kind) => text(v.id) || kind + (i + 1);
   const tasks = list(raw.tasks).map((t, i) => ({
-    id: id(t, i, "t"), name: text(t.name, "Task"), owner: text(t.owner), share: number(t.share, 100, 0, 100),
+    id: id(t, i, "t"), name: text(t.name, "Task"), phase: text(t.phase), owner: text(t.owner), share: number(t.share, 100, 0, 100),
     best: number(t.best, number(t.days, 1, 0, 2000), 0, 2000), days: Math.round(number(t.days, 1, 0, 2000)), worst: number(t.worst, number(t.days, 1, 0, 2000), 0, 2000),
     after: Array.isArray(t.after) ? t.after.filter((x) => typeof x === "string") : [],
     progress: number(t.progress, 0, 0, 100), other: number(t.other, 0), spent: number(t.spent, 0),
   }));
   if (new Set(tasks.map((t) => t.id)).size !== tasks.length) throw new Error("Two tasks in this file have the same id");
   sortTasks(tasks);
+  const statusDate = day(raw.statusDate, today);
+  // Fields that several lists share
+  const entry = (x, i, kind, name) => ({ id: id(x, i, kind), name: text(x.name, name) });
+  const todo = (x) => ({ action: text(x.action), owner: text(x.owner), due: day(x.due, "") });
+  const c = raw.charter && typeof raw.charter === "object" ? raw.charter : {};
   const project = {
-    name: text(raw.name, "My project"), start, statusDate: day(raw.statusDate, today), currency: text(raw.currency, "INR").slice(0, 5),
+    name: text(raw.name, "My project"), start, statusDate, currency: text(raw.currency, "INR").slice(0, 5),
     limit: number(raw.limit, 0), capacity: number(raw.capacity, 12), deadline: day(raw.deadline, ""),
     ideas: list(raw.ideas).map((x, i) => ({ id: id(x, i, "i"), name: text(x.name, "Idea"), reach: number(x.reach, 0), impact: choice(+x.impact, [1, ...IMPACTS]),
       confidence: number(x.confidence, 50, 0, 100), effort: number(x.effort, 1), stage: choice(x.stage, STAGES) })),
@@ -233,8 +344,36 @@ export function clean(raw) {
     tasks,
     risks: list(raw.risks).map((r, i) => ({ id: id(r, i, "r"), name: text(r.name, "Risk"), probability: Math.round(number(r.probability, 3, 1, 5)), impact: Math.round(number(r.impact, 3, 1, 5)),
       action: text(r.action), owner: text(r.owner), due: day(r.due, ""), status: choice(r.status, ["Open", "Closed"]) })),
+    charter: { purpose: text(c.purpose), success: text(c.success), inScope: text(c.inScope), outScope: text(c.outScope), sponsor: text(c.sponsor), manager: text(c.manager),
+      benefit: number(c.benefit, 0), running: number(c.running, 0), years: Math.round(number(c.years, 3, 1, 20)), discount: number(c.discount, 10, 0, 100) },
+    stakeholders: list(raw.stakeholders).map((x, i) => ({ ...entry(x, i, "h", "Stakeholder"), role: text(x.role), power: choice(x.power, ["High", "Low"]),
+      interest: choice(x.interest, ["High", "Low"]), view: choice(x.view, ["Neutral", "Supports it", "Against it"]), plan: text(x.plan) })),
+    raci: {},
+    sprints: list(raw.sprints).map((x, i) => {
+      const first = day(x.start, start), end = day(x.end, first);
+      return { ...entry(x, i, "n", "Sprint"), goal: text(x.goal), start: first, end: end < first ? first : end };
+    }),
+    stories: list(raw.stories).map((x, i) => {
+      const status = choice(x.status, ["To do", "Doing", "Done"]);
+      return { ...entry(x, i, "s", "Story"), points: number(x.points, 3, 0, 100), sprint: text(x.sprint), task: text(x.task), status,
+        doneOn: status === "Done" ? day(x.doneOn, statusDate) : "" };
+    }),
+    issues: list(raw.issues).map((x, i) => ({ ...entry(x, i, "q", "Issue"), severity: choice(x.severity, ["Medium", "High", "Low"]), ...todo(x), status: choice(x.status, ["Open", "Closed"]) })),
+    assumptions: list(raw.assumptions).map((x, i) => ({ ...entry(x, i, "a", "Assumption"), ...todo(x), status: choice(x.status, ["Not checked", "True", "False"]) })),
+    dependencies: list(raw.dependencies).map((x, i) => ({ ...entry(x, i, "d", "Dependency"), from: text(x.from), ...todo(x), status: choice(x.status, ["Waiting", "Received"]) })),
+    changes: list(raw.changes).map((x, i) => ({ ...entry(x, i, "c", "Change"), reason: text(x.reason), task: text(x.task), days: Math.round(number(x.days, 0, 0, 2000)),
+      cost: number(x.cost, 0), status: choice(x.status, ["Waiting", "Approved", "Rejected"]), decided: day(x.decided, "") })),
+    lessons: list(raw.lessons).map((x, i) => ({ ...entry(x, i, "l", "Lesson"), kind: choice(x.kind, ["Keep doing", "Do differently"]), action: text(x.action) })),
+    closing: Object.fromEntries(Object.keys(CLOSING).map((k) => [k, raw.closing?.[k] === true])),
     baseline: null,
   };
+  for (const s of project.stories) if (!project.sprints.some((x) => x.id === s.sprint)) s.sprint = "";
+  for (const t of tasks) {
+    const row = raw.raci?.[t.id];
+    if (!row || typeof row !== "object") continue;
+    const set = project.people.filter((p) => LETTERS.indexOf(row[p.id]) > 0).map((p) => [p.id, row[p.id]]);
+    if (set.length) project.raci[t.id] = Object.fromEntries(set);
+  }
   const b = raw.baseline;
   if (b && typeof b === "object" && b.tasks && typeof b.tasks === "object") {
     project.baseline = { length: number(b.length, 0), tasks: Object.fromEntries(Object.entries(b.tasks).filter(([, v]) => v && typeof v === "object")

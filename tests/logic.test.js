@@ -95,3 +95,60 @@ test("opening a file fills gaps and refuses bad ones", () => {
   assert.throws(() => L.clean({ tasks: [{ id: "a" }, { id: "a" }] }), /same id/);
   assert.deepEqual(L.clean(JSON.parse(JSON.stringify(sample()))), sample());
 });
+
+test("business case: value today, return and payback", () => {
+  const b = L.businessCase({ benefit: 600, running: 100, years: 2, discount: 10 }, 800);
+  near(b.value, -800 + 500 / 1.1 + 500 / 1.21);
+  near(b.roi, 0.25); near(b.payback, 1.6);
+  assert.equal(L.businessCase({ benefit: 100, running: 100, years: 2, discount: 10 }, 800).payback, null);
+});
+
+test("RACI: the owner does the work, and exactly one person answers for it", () => {
+  const p = L.clean({ people: [{ id: "p1" }, { id: "p2" }], tasks: [task("t1", 5, [], { owner: "p1" })] });
+  assert.equal(L.raciOf(p, p.tasks[0], "p1"), "R");
+  assert.match(L.raciGaps(p)[0], /nobody answering/);
+  p.raci.t1 = { p2: "A" };
+  assert.deepEqual(L.raciGaps(p), []);
+  p.raci.t1 = { p1: "R+A", p2: "A" };
+  assert.match(L.raciGaps(p)[0], /2 people/);
+});
+
+test("breakdown adds tasks up by phase", () => {
+  const p = L.clean({ people: [{ id: "p1", rate: 10 }], tasks: [task("a", 10, [], { owner: "p1", phase: "Build", progress: 100 }), task("b", 30, [], { owner: "p1", phase: "Build" }), task("c", 1)] });
+  const [build, other] = L.breakdown(p);
+  assert.deepEqual([build.days, build.cost, build.progress], [40, 400, 25]);
+  assert.equal(other.phase, "No phase yet");
+});
+
+test("an approved change moves the agreed plan, and earlier delays still show", () => {
+  const p = L.clean({ start: "2026-08-03", statusDate: "2026-08-02", people: [{ id: "p1", rate: 100 }], tasks: [task("A", 10, [], { owner: "p1" }), task("B", 5, ["A"])] });
+  p.baseline = L.makeBaseline(p);
+  p.tasks[0].days = 12; // two days late already
+  const change = { task: "B", days: 3, cost: 50 };
+  assert.deepEqual(L.changeImpact(p, change), { days: 3, cost: 50 });
+  const next = L.withChange(p, change);
+  assert.equal(L.earnedValue(next).slip, 2);
+  assert.equal(next.baseline.length, 18);
+  assert.equal(p.tasks[1].days, 5); // the original is untouched
+  assert.equal(L.changeImpact(p, { task: "gone", days: 1, cost: 0 }), null);
+});
+
+test("closing checks find what is still open", () => {
+  const left = Object.fromEntries(L.closureChecks(sample()).map((c) => [c.name, c.left]));
+  assert.equal(left["No open risks"], 3);
+  assert.equal(left["Every change request is decided"], 1);
+  assert.ok(L.closureChecks(L.clean({ tasks: [] })).every((c) => c.left === 0));
+});
+
+test("a serious issue turns the risk light red", () => {
+  const p = L.clean({ tasks: [], issues: [{ name: "x", severity: "High" }] });
+  assert.equal(L.health(p).Risks, "Red");
+  p.issues[0].status = "Closed";
+  assert.equal(L.health(p).Risks, "Green");
+});
+
+test("opening a file drops links to things that don't exist", () => {
+  const p = L.clean({ tasks: [task("t1", 1)], stories: [{ sprint: "gone", points: 999 }], raci: { t1: { nobody: "A" } }, sprints: [{ start: "2026-08-10", end: "2026-08-01" }] });
+  assert.equal(p.stories[0].sprint, ""); assert.equal(p.stories[0].points, 100);
+  assert.deepEqual(p.raci, {}); assert.equal(p.sprints[0].end, "2026-08-10");
+});
