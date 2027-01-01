@@ -1,7 +1,8 @@
-import test from "node:test";
+// @ts-nocheck -- ported from the plain JavaScript tests
+import { test } from "vitest";
 import assert from "node:assert/strict";
-import * as L from "../logic.js";
-import { sample } from "../sample.js";
+import * as L from "../src/lib/logic";
+import { sample } from "../src/samples/inspection";
 
 const task = (id, days, after = [], more = {}) => ({ ...L.newTask(id), id, name: id, days, best: days, worst: days, after, ...more });
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) <= e, `${a} is not close to ${b}`);

@@ -1,9 +1,10 @@
 // An invented project, so the app has something to show when it first opens.
-import { clean, makeBaseline } from "./logic.js";
+import { clean, makeBaseline } from "../lib/logic";
+import type { Project } from "../lib/types";
 
-export function sample() {
+export function sample(): Project {
   const project = clean({
-    name: "Site inspection app", start: "2026-08-03", statusDate: "2026-10-16", deadline: "2026-12-18",
+    id: "sample-inspection", name: "Site inspection app", start: "2026-08-03", statusDate: "2026-10-16", deadline: "2026-12-18",
     currency: "INR", limit: 2600000, capacity: 14,
     ideas: [
       { id: "i1", name: "Work offline on site", reach: 900, impact: 3, confidence: 80, effort: 5, stage: "Now" },
@@ -67,7 +68,7 @@ export function sample() {
       ["Add photos to the report", 5, "n4", "t5"], ["Send the report by email", 3, "n4", "t5"],
       ["Sign in with a work account", 5, "", "t6"], ["Send inspections to the office system", 8, "", "t6"], ["Retry when the office system is down", 3, "", "t6"],
       ["Fix faults found on site", 8, "", "t7"], ["Short help screens", 2, "", "t8"],
-    ].map(([name, points, sprint, task, doneOn = "", status = doneOn ? "Done" : "To do"], i) => ({ id: `s${i + 1}`, name, points, sprint, task, doneOn, status })),
+    ].map(([name, points, sprint, task, doneOn = "", status = doneOn ? "Done" : "To do"]: (string | number)[], i: number) => ({ id: `s${i + 1}`, name, points, sprint, task, doneOn, status })),
     issues: [
       { id: "q1", name: "Older phones run out of storage", severity: "Medium", action: "Delete photos from the phone after upload", owner: "p2", due: "2026-10-21", status: "Open" },
       { id: "q2", name: "Test phones arrived late", severity: "Low", action: "Borrow two phones from the site team", owner: "p5", due: "2026-09-18", status: "Closed" },
@@ -91,7 +92,7 @@ export function sample() {
   });
   project.baseline = makeBaseline(project);
   // What has happened since the plan was agreed
-  const change = (id, values) => Object.assign(project.tasks.find((t) => t.id === id), values);
+  const change = (id: string, values: object) => Object.assign(project.tasks.find((t) => t.id === id)!, values);
   change("t1", { progress: 100, spent: 185000 });
   change("t2", { progress: 100, spent: 130000 });
   change("t3", { progress: 90, days: 34, spent: 430000 });

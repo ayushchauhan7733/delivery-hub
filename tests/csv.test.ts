@@ -1,7 +1,8 @@
-import test from "node:test";
+// @ts-nocheck -- ported from the plain JavaScript tests
+import { test } from "vitest";
 import assert from "node:assert/strict";
-import * as C from "../csv.js";
-import { sample } from "../sample.js";
+import * as C from "../src/lib/csv";
+import { sample } from "../src/samples/inspection";
 
 test("every list survives a trip out and back", () => {
   for (const kind of ["tasks", "people", "risks", "issues", "stories"]) {

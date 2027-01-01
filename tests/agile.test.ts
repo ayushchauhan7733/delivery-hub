@@ -1,6 +1,7 @@
-import test from "node:test";
+// @ts-nocheck -- ported from the plain JavaScript tests
+import { test } from "vitest";
 import assert from "node:assert/strict";
-import * as A from "../agile.js";
+import * as A from "../src/lib/agile";
 
 const sprints = [
   { id: "n1", start: "2026-08-03", end: "2026-08-07" }, { id: "n2", start: "2026-08-10", end: "2026-08-14" }, { id: "n3", start: "2026-08-17", end: "2026-08-21" },
