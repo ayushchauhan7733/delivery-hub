@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Delivery Hub</title>
-<meta name="description" content="Free project management app that runs in your browser: charter, schedule, people, RACI, sprints, risks, budget and status report.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f4e79'/%3E%3Cpath d='M3 4h6v2H3zM5 7h6v2H5zM8 10h5v2H8z' fill='white'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.js"></script>
+<title>Delivery Hub | Project management, simplified</title>
+<meta name="description" content="A free project management operating system in your browser. Go from charter to plan, people, risks, sprints and status report without typing anything twice.">
+<meta property="og:title" content="Delivery Hub | Project management, simplified">
+<meta property="og:description" content="Charter, schedule, people, risks, sprints, budget and report in one connected app. Free, no account.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%234f46e5'/%3E%3Cpath d='M3 4h6v2H3zM5 7h6v2H5zM8 10h5v2H8z' fill='white'/%3E%3C/svg%3E">
+<script>
+  // Set the theme before anything draws, so a dark page doesn't flash white
+  try { const t = JSON.parse(localStorage.getItem("delivery-hub-v3") || "{}").prefs?.theme; const dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; if (dark) document.documentElement.classList.add("dark"); } catch {}
+</script>
+<script type="module" src="/src/main.tsx"></script>
 </head>
-<body>
-<header>
-  <div class="brand">Delivery Hub</div>
-  <nav id="nav" aria-label="Pages"></nav>
-  <div id="pick"></div>
-  <div class="files" id="files"></div>
-</header>
-<main id="view"><noscript>This app needs JavaScript.</noscript></main>
-<div id="message" role="status" aria-live="polite"></div>
+<body class="bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
+<div id="root"><noscript>Delivery Hub needs JavaScript.</noscript></div>
 </body>
 </html>
