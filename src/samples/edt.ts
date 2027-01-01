@@ -11,17 +11,17 @@ export function edt(): Project {
     ["Customer record screen", 5, "n2", "t5", "2026-10-26"], ["Search customers by name, code or city", 3, "n2", "t5", "2026-10-29"],
     ["Create an order from a quote", 8, "n3", "t5", "2026-11-05"], ["Approval rules for large discounts", 5, "n3", "t5", "2026-11-10"],
     ["Nightly export to the finance system", 5, "n3", "t6", "2026-11-12"], ["Invoice status from the finance system", 5, "n4", "t6", "2026-11-18"],
-    ["Cleanse duplicate customer records", 8, "n4", "t7", "2026-11-23"], ["Load five years of order history", 8, "n4", "t7", "", "Doing"],
+    ["Cleanse duplicate customer records", 8, "n4", "t7", "2026-11-23"], ["Load five years of order history", 8, "n6", "t7", "2026-12-16"],
     ["Dashboard of orders by region", 5, "n5", "t5", "2026-12-08"], ["Audit trail of every change to an order", 5, "n5", "t5", "2026-12-10"],
-    ["Role-based access for sales and finance", 5, "n5", "t5", "", "Doing"], ["Migrate open orders on go-live weekend", 8, "n5", "t7"],
-    ["Reconcile migrated balances with finance", 5, "", "t7"], ["Performance test with 300 users", 5, "", "t8"],
+    ["Role-based access for sales and finance", 5, "n6", "t5", "", "Doing"], ["Migrate open orders on go-live weekend", 8, "n6", "t7"],
+    ["Reconcile migrated balances with finance", 5, "n6", "t7"], ["Performance test with 300 users", 5, "", "t8"],
     ["Fix defects from user acceptance testing", 8, "", "t8"], ["Train-the-trainer pack for regional leads", 3, "", "t9"],
     ["In-app help and short videos", 3, "", "t9"], ["Go-live runbook and rollback plan", 3, "", "t10"],
     ["Hypercare rota for the first four weeks", 2, "", "t10"], ["Switch off the old order system", 5, "", "t11"],
   ];
   const project = clean({
-    id: "sample-edt", name: "Enterprise Digital Transformation", start: "2026-09-07", statusDate: "2026-12-18", deadline: "2027-04-30",
-    currency: "INR", limit: 22000000, capacity: 30,
+    id: "sample-edt", name: "Enterprise Digital Transformation", start: "2026-09-07", statusDate: "2026-12-18", deadline: "2027-03-31",
+    currency: "INR", limit: 12500000, capacity: 30,
     ideas: [
       { id: "i1", name: "One customer record across sales and finance", reach: 4000, impact: 3, confidence: 80, effort: 8, stage: "Now" },
       { id: "i2", name: "Orders created from quotes in one click", reach: 2500, impact: 2, confidence: 90, effort: 5, stage: "Now" },
@@ -68,7 +68,7 @@ export function edt(): Project {
       success: "Invoice errors fall by 80% and sales figures are ready the same day, three months after go-live.",
       inScope: "Customer records, quotes, orders, link to finance, data migration, training for 300 users",
       outScope: "Supplier portal, mobile app, payroll",
-      constraints: "Go live before the financial year ends on 31 March, with a hard stop on 30 April\nBudget of INR 2.2 crore\nNo change to the finance system itself",
+      constraints: "Go live before the financial year ends on 31 March\nBudget of INR 1.25 crore\nNo change to the finance system itself",
       sponsor: "Chief Operating Officer", manager: "Meera", benefit: 14000000, running: 2500000, years: 5, discount: 10,
     },
     stakeholders: [

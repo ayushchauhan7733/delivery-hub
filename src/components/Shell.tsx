@@ -69,7 +69,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </Link>
         <div className="ml-2 min-w-0"><ProjectMenu /></div>
         <button onClick={() => setSearch(true)} className="ml-auto flex h-9 items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-500 transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 md:w-64">
-          <Search className="size-4" /><span className="hidden md:inline">Search tools and terms</span><span className="kbd ml-auto hidden md:inline">Ctrl K</span>
+          <Search className="size-4 shrink-0" /><span className="hidden truncate whitespace-nowrap md:inline">Search tools and terms</span><span className="kbd ml-auto hidden whitespace-nowrap md:inline">Ctrl K</span>
         </button>
         <button disabled={!canUndo} onClick={undo} title="Undo the last change (Ctrl Z)" aria-label="Undo" className="grid size-9 place-items-center rounded-md text-zinc-600 hover:bg-zinc-100 disabled:opacity-30 dark:text-zinc-400 dark:hover:bg-zinc-800"><Undo2 className="size-4" /></button>
         <button onClick={() => setTheme(dark ? "light" : "dark")} aria-label={dark ? "Use light mode" : "Use dark mode"} title={dark ? "Light mode" : "Dark mode"} className="grid size-9 place-items-center rounded-md text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800">{dark ? <Sun className="size-4" /> : <Moon className="size-4" />}</button>

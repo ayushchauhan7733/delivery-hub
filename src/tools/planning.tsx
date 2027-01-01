@@ -1,6 +1,6 @@
 // Planning: breakdown, schedule, milestones, budget and people.
 import { useMemo, useState } from "react";
-import { Area as AreaLine, AreaChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine, BarChart, Bar } from "recharts";
+import { Area as AreaLine, AreaChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine, BarChart, Bar, Cell } from "recharts";
 import { X } from "lucide-react";
 import * as L from "../lib/logic";
 import { money, compact, date, shortDate, lastDay, dayOf, freshId, personName } from "../lib/format";
@@ -45,8 +45,9 @@ export function Wbs() {
 
 function Gantt() {
   const { p, f } = useFacts();
-  const end = Math.max(f.length, p.baseline?.length ?? 0, f.today, 5), at = (x: number) => `${100 * x / end}%`;
-  const step = 5 * Math.max(1, Math.ceil(end / 5 / 10)), deadline = p.deadline ? L.workdaysBetween(p.start, p.deadline) : null;
+  const deadline = p.deadline ? L.workdaysBetween(p.start, p.deadline) : null;
+  const end = Math.max(f.length, p.baseline?.length ?? 0, f.today, deadline ?? 0, 5), at = (x: number) => `${100 * x / end}%`;
+  const step = 5 * Math.max(1, Math.ceil(end / 5 / 10));
   const order = L.sortTasks(p.tasks).sort((a, b) => f.plan[a.id].start - f.plan[b.id].start || f.plan[a.id].finish - f.plan[b.id].finish);
   return (
     <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
@@ -125,7 +126,7 @@ export function Schedule() {
         <Card><div className="h-48 text-zinc-500"><ResponsiveContainer><BarChart data={spread} margin={{ left: -20, right: 8, top: 8 }}>
           <XAxis dataKey="label" {...axis} interval="preserveStartEnd" minTickGap={24} /><YAxis {...axis} />
           <Tooltip {...tooltipStyle} formatter={(v) => [`${v} of 2,000 runs`, "Finish here"]} />
-          <Bar dataKey="runs" radius={[3, 3, 0, 0]} shape={(props: unknown) => { const x = props as { x: number; y: number; width: number; height: number; payload: { late: boolean } }; return <rect x={x.x} y={x.y} width={x.width} height={x.height} rx={3} fill={x.payload.late ? C.red : C.brand} />; }} />
+          <Bar dataKey="runs" radius={[3, 3, 0, 0]}>{spread.map((b) => <Cell key={b.day} fill={b.late ? C.red : C.brand} />)}</Bar>
         </BarChart></ResponsiveContainer></div>
         <div className="mt-2 text-xs text-zinc-500">Each bar counts simulated runs finishing in that week. Red bars finish after the deadline.</div></Card>
       </Section>}
